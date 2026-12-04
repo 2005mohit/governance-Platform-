@@ -8,6 +8,8 @@ An MCP / function-calling governance gateway for enterprises. Design-only; no ap
 
 ## Architecture artifacts (start here)
 
+**▶ [ALL DIAGRAMS IN ONE FILE](ARCHITECTURE-DIAGRAMS.md)** — 18 diagrams, context → sequence → policy → taint → audit → failure → end-to-end.
+
 | # | Artifact | What it gives you |
 |---|---|---|
 | A | [Component architecture](docs/04-component-architecture.md) | Modules, request pipeline, objects, failure matrix |
