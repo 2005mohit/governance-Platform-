@@ -6,6 +6,20 @@ An MCP / function-calling governance gateway for enterprises. Design-only; no ap
 
 **Working assumption:** single-tenant data plane in the customer environment; vendor control plane only for licensing/signed policy templates.
 
+## Architecture artifacts (start here)
+
+| # | Artifact | What it gives you |
+|---|---|---|
+| A | [Component architecture](docs/04-component-architecture.md) | Modules, request pipeline, objects, failure matrix |
+| B | [Tool surfaces](docs/appendix-a-tool-surfaces.md) | Screens, CLI, config files, block message |
+| C | [Mockup](mockups/surfaces.html) | Clickable HTML: approvals, detail, trace, evidence pack, config |
+| D | [Interfaces & data model](docs/appendix-b-interfaces-and-data-model.md) | API contracts, event schema, hash rule, SQL DDL |
+| E | [Sequence diagrams](docs/05-sequence-diagrams.md) | Benign, blocked, approval, monitor-only, config reload |
+| F | [Context & trust boundaries](docs/02-system-context-trust-boundaries.md) | Trust zones, network choke point, data classification |
+| G | [Threat model](docs/03-threat-model.md) | Threat → control → residual risk |
+
+## Stage plan
+
 | Stage | Document | Status |
 |---|---|---|
 | 1 | [Customer journey](docs/01-customer-journey.md) | Draft |
@@ -20,13 +34,10 @@ An MCP / function-calling governance gateway for enterprises. Design-only; no ap
 | 10 | Evaluation design | Not started |
 | 11 | ADRs, risks, open questions, build order | Not started |
 
-## Architecture in one line
+## System in one line
 
-Agent → `pep` (MCP proxy) → identity → registry → scan → taint → `pdp` → forward to tool, with approval and hash-chained audit on the side. Monitor and enforce share one pipeline; they differ only at the final effect step.
+`agent → pep → idn → registry → scanner → taint → pdp → tool`, with approval and hash-chained audit on the side. Monitor and enforce share one pipeline; they differ only at the final effect step.
 
-## Reading order for an engineer
-
-1. `04-component-architecture.md` — modules, interfaces, objects, failure matrix
-2. `05-sequence-diagrams.md` — benign, blocked, approval, monitor-only, config reload
-3. `02-system-context-trust-boundaries.md` — what is trusted and where the network choke point is
-4. `03-threat-model.md` — threat → control → residual risk
+```
+agg init → agg connect → agg policy lint → agg run → agg report
+```

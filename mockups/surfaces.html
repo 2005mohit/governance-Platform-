@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>AGG — Tool Surfaces (MVP mockup)</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121821; --panel2:#0f141b; --line:#1f2a37;
+    --tx:#d7dee8; --mut:#8b98a8; --acc:#4f9cf9; --ok:#2fbf71;
+    --warn:#f5a524; --bad:#f2555a; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,Segoe UI,Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  .brand{font-weight:700;letter-spacing:.2px}
+  .brand span{color:var(--acc)}
+  .badge{font:600 11px/1 var(--mono);padding:5px 8px;border-radius:4px;border:1px solid var(--line)}
+  .b-mon{color:var(--warn);border-color:#4a3a17;background:#1d1606}
+  .b-enf{color:var(--ok);border-color:#1b4230;background:#0c1f17}
+  .spacer{flex:1}
+  .meta{font:12px var(--mono);color:var(--mut)}
+  nav{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);
+    padding:12px 14px;font:600 12px/1 var(--mono);letter-spacing:.4px;cursor:pointer}
+  nav button.on{color:var(--tx);border-color:var(--acc)}
+  main{padding:20px;max-width:1240px;margin:0 auto}
+  .screen{display:none}.screen.on{display:block}
+  h2{font-size:15px;margin:0 0 4px} .sub{color:var(--mut);font-size:12px;margin:0 0 16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+  .card h3{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font:600 11px var(--mono);
+    letter-spacing:.8px;color:var(--mut);text-transform:uppercase}
+  .pad{padding:14px}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font:600 10px var(--mono);letter-spacing:.8px;color:var(--mut);
+    text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:10px;border-bottom:1px solid #17202b;vertical-align:top;font-size:13px}
+  tr:last-child td{border-bottom:0}
+  .mono{font-family:var(--mono);font-size:12px}
+  .chip{display:inline-block;font:600 10px var(--mono);padding:3px 7px;border-radius:999px;border:1px solid}
+  .c-red{color:var(--bad);border-color:#4a1d20;background:#1e0f11}
+  .c-amb{color:var(--warn);border-color:#4a3a17;background:#1d1606}
+  .c-grn{color:var(--ok);border-color:#1b4230;background:#0c1f17}
+  .c-blu{color:var(--acc);border-color:#173a5e;background:#0b1a2b}
+  .c-gry{color:var(--mut);border-color:var(--line);background:#151c25}
+  .grid{display:grid;grid-template-columns:1.35fr .9fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:13px}
+  .kv dt{color:var(--mut);font:12px var(--mono)} .kv dd{margin:0}
+  .btn{border:1px solid var(--line);background:#182230;color:var(--tx);border-radius:6px;
+    padding:9px 14px;font:600 12px var(--mono);cursor:pointer}
+  .btn.pri{background:#16324f;border-color:#1d4a75;color:#cfe6ff}
+  .btn.dan{background:#2a1214;border-color:#55292d;color:#ffb9bc}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .tl{list-style:none;margin:0;padding:0}
+  .tl li{position:relative;padding:0 0 18px 26px;border-left:1px solid var(--line);margin-left:6px}
+  .tl li:last-child{border-color:transparent}
+  .tl li:before{content:"";position:absolute;left:-5px;top:4px;width:9px;height:9px;border-radius:50%;
+    background:var(--panel);border:2px solid var(--acc)}
+  .tl .t{font:11px var(--mono);color:var(--mut)}
+  .val{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:10px;
+    font:12px var(--mono);white-space:pre-wrap;word-break:break-word;color:#c6d3e2}
+  .bar{height:8px;background:#151d27;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#2fbf71,#8ad6a9)}
+  .note{font-size:12px;color:var(--mut);border-left:2px solid var(--warn);padding:6px 10px;background:#151206;border-radius:0 6px 6px 0}
+  .in{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:6px;color:var(--tx);
+    padding:9px 10px;font:12px var(--mono)}
+  .tiny{font:11px var(--mono);color:var(--mut)}
+  .flex{display:flex;align-items:center;gap:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">AGG <span>·</span> Agent Governance Gateway</div>
+  <span class="badge b-mon">MONITOR-ONLY</span>
+  <span class="badge">env: prod</span>
+  <div class="spacer"></div>
+  <div class="meta">tenant: acme-fintech · p95 +11ms · policy v1.3.0</div>
+</header>
+
+<nav>
+  <button class="on" data-s="s1">1 · APPROVALS</button>
+  <button data-s="s2">2 · APPROVAL DETAIL</button>
+  <button data-s="s3">3 · SESSION TRACE</button>
+  <button data-s="s4">4 · EVIDENCE PACK</button>
+  <button data-s="s5">5 · CONFIG</button>
+</nav>
+
+<main>
+  <!-- ============ 1 APPROVALS ============ -->
+  <section id="s1" class="screen on">
+    <h2>Approval queue</h2>
+    <p class="sub">Only calls the policy cannot auto-decide land here. Everything else is in the log.</p>
+
+    <div class="grid3" style="margin-bottom:16px">
+      <div class="card"><div class="pad">
+        <div class="tiny">OPEN</div><div style="font:600 26px var(--mono)">3</div>
+        <div class="tiny">oldest 4m 12s · SLA 15m</div></div></div>
+      <div class="card"><div class="pad">
+        <div class="tiny">APPROVED TODAY</div><div style="font:600 26px var(--mono)">7</div>
+        <div class="tiny">approval rate 70% · target &lt; 5 per 100 calls</div></div></div>
+      <div class="card"><div class="pad">
+        <div class="tiny">TIMED OUT (DENIED)</div><div style="font:600 26px var(--mono)">0</div>
+        <div class="tiny">timeout = deny · irreversible only</div></div></div>
+    </div>
+
+    <div class="card">
+      <h3>Pending</h3>
+      <table>
+        <thead><tr>
+          <th>Age</th><th>Agent</th><th>Tool</th><th>Risk</th><th>Taint</th><th>Why</th><th>Approver</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="mono">4m 12s</td>
+            <td>support-bot<br/><span class="tiny">team: support</span></td>
+            <td class="mono">payments.refund</td>
+            <td><span class="chip c-red">MONEY</span></td>
+            <td><span class="chip c-amb">pii.pan</span></td>
+            <td class="tiny">irreversible_tool + tainted_session</td>
+            <td class="tiny">rota: payments-oncall</td>
+            <td><button class="btn pri" onclick="go('s2')">Review</button></td>
+          </tr>
+          <tr>
+            <td class="mono">1m 40s</td>
+            <td>docs-copilot<br/><span class="tiny">team: platform</span></td>
+            <td class="mono">drive.share_external</td>
+            <td><span class="chip c-amb">EGRESS</span></td>
+            <td><span class="chip c-amb">untrusted.external</span></td>
+            <td class="tiny">egress + untrusted_source</td>
+            <td class="tiny">rota: security-oncall</td>
+            <td><button class="btn" onclick="go('s2')">Review</button></td>
+          </tr>
+          <tr>
+            <td class="mono">22s</td>
+            <td>crm-assistant<br/><span class="tiny">team: sales</span></td>
+            <td class="mono">crm.bulk_export</td>
+            <td><span class="chip c-gry">WRITE-REV</span></td>
+            <td><span class="chip c-gry">none</span></td>
+            <td class="tiny">row_limit_exceeded (12,400 &gt; 500)</td>
+            <td class="tiny">rota: data-owner</td>
+            <td><button class="btn" onclick="go('s2')">Review</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="note" style="margin-top:16px">In monitor-only mode this queue is <b>read-only</b>: requests are recorded as would-be approvals and never block. Enabling enforce unlocks the buttons.</p>
+  </section>
+
+  <!-- ============ 2 APPROVAL DETAIL ============ -->
+  <section id="s2" class="screen">
+    <h2>payments.refund — approval request</h2>
+    <p class="sub">The approver sees the minimum needed to decide, and nothing they don't need.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Request</h3>
+        <div class="pad">
+          <dl class="kv">
+            <dt>request</dt><dd class="mono">req_01J8F3K2</dd>
+            <dt>agent</dt><dd>support-bot <span class="tiny">· team support · trust standard</span></dd>
+            <dt>session</dt><dd class="mono">ses_7c21a9</dd>
+            <dt>tool</dt><dd class="mono">payments.refund <span class="chip c-red">MONEY</span> <span class="chip c-gry">irreversible</span></dd>
+            <dt>args (masked)</dt><dd><div class="val">{
+  "payment_id": "hmac:9f3a…",
+  "amount": 1200,
+  "currency": "INR",
+  "reason": "duplicate charge",
+  "card": "XXXX-XXXX-XXXX-4417"
+}</div></dd>
+            <dt>policy</dt><dd class="mono">fintech-payments v1.3.0 → rule <b>R-114</b></dd>
+            <dt>decided</dt><dd class="tiny">no auto-allow: irreversible + taint present</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Evidence the approver gets</h3>
+        <div class="pad">
+          <div class="tiny" style="margin-bottom:6px">TAINT CHAIN (approximate — see limitations)</div>
+          <ul class="tl">
+            <li><div class="t">t-3 · 12s ago</div>read <span class="mono">tickets.get</span>
+              <div class="tiny">result contained PAN → taint <span class="chip c-amb">pii.pan</span></div></li>
+            <li><div class="t">t-2 · 9s ago</div>read <span class="mono">kb.search</span>
+              <div class="tiny">result from external source → taint <span class="chip c-amb">untrusted.external</span></div></li>
+            <li><div class="t">t-1 · 1s ago</div>call <span class="mono">payments.refund</span>
+              <div class="tiny">tainted → require approval</div></li>
+          </ul>
+
+          <div class="tiny" style="margin:14px 0 6px">WHY NOT AUTO-ALLOW</div>
+          <div class="val" style="margin-bottom:12px">irreversible_tool
+tainted_session: pii.pan
+policy: no static allow for money tier</div>
+
+          <div class="tiny" style="margin-bottom:6px">ARGUMENT PROVENANCE (confidence)</div>
+          <div class="bar" style="margin-bottom:4px"><i style="width:64%"></i></div>
+          <div class="tiny">64% · amount &amp; payment_id derived from tainted ticket text — heuristic, not proof</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Decision</h3>
+      <div class="pad">
+        <div class="row" style="align-items:flex-start">
+          <div style="flex:1;min-width:260px">
+            <div class="tiny" style="margin-bottom:6px">JUSTIFICATION (required, stored in audit)</div>
+            <input class="in" placeholder="e.g. verified duplicate charge in PSP dashboard, refund within policy"/>
+          </div>
+          <div style="min-width:210px">
+            <div class="tiny" style="margin-bottom:6px">AUTH</div>
+            <div class="val">step-up: TOTP required
+approver: oncall@acme</div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn pri">Approve &amp; execute</button>
+          <button class="btn dan">Deny</button>
+          <button class="btn">Escalate to data owner</button>
+          <div class="spacer"></div>
+          <span class="tiny">expires in 10m · timeout = deny</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 SESSION TRACE ============ -->
+  <section id="s3" class="screen">
+    <h2>Session trace — ses_7c21a9</h2>
+    <p class="sub">One row per decision. This is the same record that gets hash-chained and exported.</p>
+
+    <div class="card" style="margin-bottom:16px"><div class="pad flex">
+      <span class="chip c-blu">agent support-bot</span>
+      <span class="chip c-gry">13 calls</span>
+      <span class="chip c-red">1 would-deny</span>
+      <span class="chip c-amb">2 taints</span>
+      <span class="chip c-gry">latency p95 11ms</span>
+      <div class="spacer"></div>
+      <span class="tiny">chain: verified ✓ (head 8f2c…d1)</span>
+    </div></div>
+
+    <div class="card">
+      <h3>Decisions</h3>
+      <table>
+        <thead><tr><th>#</th><th>Time</th><th>Tool</th><th>Effect</th><th>Reasons</th><th>Obligations</th><th>Hash</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">1</td><td class="mono">10:02:11</td><td class="mono">tickets.get</td>
+            <td><span class="chip c-grn">ALLOW</span></td><td class="tiny">rule R-001</td><td class="tiny">log</td><td class="mono tiny">a91c…</td></tr>
+          <tr><td class="mono">2</td><td class="mono">10:02:12</td><td class="mono">kb.search</td>
+            <td><span class="chip c-grn">ALLOW</span></td><td class="tiny">rule R-002 · taint+untrusted</td><td class="tiny">log</td><td class="mono tiny">b07e…</td></tr>
+          <tr><td class="mono">3</td><td class="mono">10:02:14</td><td class="mono">crm.get</td>
+            <td><span class="chip c-grn">ALLOW</span></td><td class="tiny">read · same customer</td><td class="tiny">mask:phone</td><td class="mono tiny">c41d…</td></tr>
+          <tr><td class="mono">4</td><td class="mono">10:02:21</td><td class="mono">payments.refund</td>
+            <td><span class="chip c-amb">WOULD-APPROVE</span></td><td class="tiny">irreversible + tainted:pii.pan</td><td class="tiny">mask:pan, step_up</td><td class="mono tiny">d8f2…</td></tr>
+          <tr><td class="mono">5</td><td class="mono">10:02:22</td><td class="mono">email.send</td>
+            <td><span class="chip c-red">WOULD-DENY</span></td><td class="tiny">egress + untrusted.external</td><td class="tiny">—</td><td class="mono tiny">e3aa…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Record (raw, exportable)</h3>
+      <div class="pad"><div class="val">{
+  "event_id": "evt_01J8F3K9",
+  "seq": 5,
+  "ts": "2026-12-04T10:02:22.114Z",
+  "session_id": "ses_7c21a9",
+  "principal": {"agent_id": "support-bot", "team": "support"},
+  "tool": {"name": "email.send", "risk_tier": "egress"},
+  "args_digest": "hmac-sha256:71be…",
+  "args_redacted": {"to": "x@example.com", "body_len": 812},
+  "decision": {"effect": "DENY", "simulated": true,
+               "reasons": ["egress", "tainted:untrusted.external"],
+               "policy_id": "fintech-payments", "policy_version": "1.3.0"},
+  "findings": [{"class": "pii.phone", "span": [44, 54]}],
+  "prev_hash": "d8f2…",
+  "hash": "e3aa…"
+}</div></div>
+    </div>
+  </section>
+
+  <!-- ============ 4 EVIDENCE PACK ============ -->
+  <section id="s4" class="screen">
+    <h2>Evidence pack export</h2>
+    <p class="sub">What the auditor receives. Generated offline; the runtime never depends on it.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Scope</h3>
+        <div class="pad">
+          <dl class="kv">
+            <dt>period</dt><dd class="mono">2026-10-01 → 2026-12-31</dd>
+            <dt>agents</dt><dd>support-bot, docs-copilot</dd>
+            <dt>format</dt><dd>JSONL + CSV + summary.md + verify.sh</dd>
+            <dt>payloads</dt><dd>redacted only <span class="chip c-grn">default</span></dd>
+            <dt>retention</dt><dd class="mono">400 days (customer policy)</dd>
+          </dl>
+          <div class="row" style="margin-top:14px">
+            <button class="btn pri">Generate pack</button>
+            <button class="btn">Verify chain only</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Completeness score</h3>
+        <div class="pad">
+          <div class="flex" style="justify-content:space-between;margin-bottom:6px">
+            <span class="tiny">evidence completeness</span><span class="mono">92%</span>
+          </div>
+          <div class="bar" style="margin-bottom:14px"><i style="width:92%"></i></div>
+          <table>
+            <tbody>
+              <tr><td>decision + reasons</td><td class="tiny" style="text-align:right">100%</td></tr>
+              <tr><td>caller identity</td><td class="tiny" style="text-align:right">100%</td></tr>
+              <tr><td>policy version</td><td class="tiny" style="text-align:right">100%</td></tr>
+              <tr><td>approval records</td><td class="tiny" style="text-align:right">100%</td></tr>
+              <tr><td>result metadata</td><td class="tiny" style="text-align:right">96%</td></tr>
+              <tr><td>taint provenance</td><td class="tiny" style="text-align:right"><span style="color:var(--warn)">71%</span></td></tr>
+            </tbody>
+          </table>
+          <p class="note" style="margin:12px 0 0">Provenance is the weak field. It is reported as measured, never rounded up.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Pack contents</h3>
+      <table>
+        <thead><tr><th>File</th><th>What it answers</th><th>Obligation ref</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">decisions.jsonl</td><td>What did each agent do, and why?</td><td class="mono">DPDP-ACC-01</td></tr>
+          <tr><td class="mono">approvals.csv</td><td>Who approved which risky action?</td><td class="mono">GOV-APR-03</td></tr>
+          <tr><td class="mono">access_map.md</td><td>What can each agent reach?</td><td class="mono">DPDP-MIN-02</td></tr>
+          <tr><td class="mono">pii_events.csv</td><td>Where was personal data seen or masked?</td><td class="mono">DPDP-RET-04</td></tr>
+          <tr><td class="mono">limitations.md</td><td>What this evidence cannot show</td><td class="mono">INTERNAL-HON-01</td></tr>
+          <tr><td class="mono">verify.sh</td><td>Recompute the hash chain independently</td><td class="mono">AUD-INT-01</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 5 CONFIG ============ -->
+  <section id="s5" class="screen">
+    <h2>Configuration (file-based, no UI in MVP)</h2>
+    <p class="sub">Three files. Versioned in git. Validated and atomically swapped; invalid config keeps last-known-good.</p>
+
+    <div class="grid3">
+      <div class="card"><h3>gateway.yaml</h3><div class="pad"><div class="val">mode: monitor        <span style="color:#5f6b7a"># monitor | enforce</span>
+listen: 0.0.0.0:8443
+upstream_timeout_ms: 8000
+fail_policy:
+  read: allow_and_flag
+  write_reversible: deny
+  money: deny
+  egress: deny
+audit:
+  sink: s3://acme-agg-log
+  hash: sha256-chain
+  payload: redacted</div></div></div>
+
+      <div class="card"><h3>tools.yaml</h3><div class="pad"><div class="val">- name: tickets.get
+  risk: read
+  data: [pii.contact]
+  owner: support
+- name: payments.refund
+  risk: money
+  irreversible: true
+  egress: false
+  owner: finance
+- name: email.send
+  risk: egress
+  data: [outbound]
+  owner: comms</div></div></div>
+
+      <div class="card"><h3>policy.yaml</h3><div class="pad"><div class="val">default: deny
+rules:
+  - id: R-001
+    allow: [tickets.get, crm.get, kb.search]
+    when: {agent_team: support}
+  - id: R-114
+    effect: require_approval
+    tool: payments.refund
+    approver: payments-oncall
+    obligations: [mask:pan, step_up_auth]
+  - id: R-201
+    deny: [email.send]
+    when: {taint: untrusted.external}</div></div></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Install / operate — CLI</h3>
+      <div class="pad"><div class="val">$ agg init --mode monitor --name acme-fintech
+$ agg connect --agent support-bot --tools tickets.get,crm.get,kb.search
+$ agg policy lint policy.yaml
+$ agg run
+$ agg report --from 2026-10-01 --to 2026-12-31 --out ./pack</div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+function go(id){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+</script>
+</body>
+</html>
